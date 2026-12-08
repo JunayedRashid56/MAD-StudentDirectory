@@ -1,6 +1,6 @@
-// app/(tabs)/add-student.tsx
+// app/add-student.tsx
 import { SafeAreaView, StyleSheet } from "react-native";
-import AddStudentForm from "../../components/add-student-form";
+import AddStudentForm from "../components/add-student-form";
 
 export default function AddStudentScreen() {
   return (

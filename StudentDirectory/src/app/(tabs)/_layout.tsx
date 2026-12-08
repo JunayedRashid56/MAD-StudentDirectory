@@ -1,5 +1,5 @@
-import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Tabs } from "expo-router";
 
 export default function TabLayout() {
   return (
@@ -25,14 +25,16 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="add-student"
+        name="statistics"
         options={{
-          title: "Add Student",
-          href: null, // hides from tab bar
-          headerShown: true,
-          headerTitle: "Join the Directory",
-          headerStyle: { backgroundColor: "#0D1F4E" },
-          headerTintColor: "#FFFFFF",
+          title: "Stats",
+          tabBarIcon: ({ color, size }) => (
+            <Ionicons
+              name="bar-chart-outline"
+              size={size}
+              color={String(color)}
+            />
+          ),
         }}
       />
     </Tabs>

@@ -8,7 +8,8 @@ export type StudentsState = Student[];
 export type StudentsAction =
   | { type: "ADD_STUDENT"; payload: Student }
   | { type: "REMOVE_STUDENT"; payload: string } // payload = student id
-  | { type: "RESET" };
+  | { type: "RESET" }
+  | { type: "LOAD"; payload: Student[] };
 
 // ── Reducer function ─────────────────────────────────────
 export function studentsReducer(
@@ -24,6 +25,9 @@ export function studentsReducer(
 
     case "RESET":
       return STUDENTS;
+
+    case "LOAD":
+      return action.payload;
 
     default:
       return state;

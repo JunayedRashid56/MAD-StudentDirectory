@@ -1,13 +1,23 @@
 // app/(tabs)/index.tsx
 import { router } from "expo-router";
-import { useState } from "react";
 import {
+  ComponentRef,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  ActivityIndicator,
   Alert,
   FlatList,
+  Platform,
   Pressable,
   SafeAreaView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import SearchBar from "../../components/search-bar";
@@ -15,43 +25,69 @@ import StudentDetail from "../../components/student-detail";
 import StudentItem from "../../components/student-item";
 import { useStudents } from "../../context/students-context";
 import { Student } from "../../data/students";
+import { useDebounce } from "../../hooks/use-debounce";
 
 export default function Index() {
-  const { students, dispatch } = useStudents();
-
-  // Local UI state
+  const { students, dispatch, isLoading } = useStudents();
   const [query, setQuery] = useState("");
   const [sortAsc, setSortAsc] = useState(true);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
+  const debouncedQuery = useDebounce(query, 500);
+  const searchRef = useRef<ComponentRef<typeof TextInput>>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      searchRef.current?.focus();
+    }, 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const handleReset = () => {
-    Alert.alert(
-      "Reset Directory",
-      "Are you sure you want to reset the directory to the default list?",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Reset",
-          style: "destructive",
-          onPress: () => dispatch({ type: "RESET" }),
-        },
-      ]
-    );
+    const message =
+      "Are you sure you want to reset the directory to the default list?";
+
+    if (Platform.OS === "web") {
+      if (window.confirm(message)) {
+        dispatch({ type: "RESET" });
+      }
+      return;
+    }
+
+    Alert.alert("Reset Directory", message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Reset",
+        style: "destructive",
+        onPress: () => dispatch({ type: "RESET" }),
+      },
+    ]);
   };
 
-  const filtered = students.filter(
-    (s) =>
-      s.name.toLowerCase().includes(query.toLowerCase()) ||
-      s.department.toLowerCase().includes(query.toLowerCase()),
-  );
+  const filtered = useMemo(() => {
+    return students.filter(
+      (s) =>
+        s.name.toLowerCase().includes(debouncedQuery.toLowerCase()) ||
+        s.department.toLowerCase().includes(debouncedQuery.toLowerCase()),
+    );
+  }, [students, debouncedQuery]);
 
   const sorted = [...filtered].sort((a, b) =>
     sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
   );
 
-  const handleSelect = (student: Student) => {
+  const handleSelect = useCallback((student: Student) => {
     setSelectedStudent((prev) => (prev?.id === student.id ? null : student));
-  };
+  }, []);
+
+  const selected = students.find((s) => s.id === selectedStudent?.id) ?? null;
+
+  if (isLoading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <ActivityIndicator size="large" color="#0D9488" />
+      </View>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -62,16 +98,14 @@ export default function Index() {
             style={styles.sortButton}
             onPress={() => setSortAsc((prev) => !prev)}
           >
-            <Text style={styles.sortButtonText}>
-              {sortAsc ? "A→Z" : "Z→A"}
-            </Text>
+            <Text style={styles.sortButtonText}>{sortAsc ? "A→Z" : "Z→A"}</Text>
           </Pressable>
           <Pressable style={styles.resetButton} onPress={handleReset}>
             <Text style={styles.resetButtonText}>Reset</Text>
           </Pressable>
           <Pressable
             style={styles.addButton}
-            onPress={() => router.push("/(tabs)/add-student")}
+            onPress={() => router.push("/add-student")}
           >
             <Text style={styles.addButtonText}>+ Add</Text>
           </Pressable>
@@ -104,7 +138,7 @@ export default function Index() {
         }
       />
 
-      {selectedStudent && <StudentDetail student={selectedStudent} />}
+      {selected && <StudentDetail student={selected} />}
     </SafeAreaView>
   );
 }

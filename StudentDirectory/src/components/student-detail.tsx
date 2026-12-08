@@ -1,4 +1,4 @@
-import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useStudents } from "../context/students-context";
 import { Student } from "../data/students";
 
@@ -9,21 +9,28 @@ interface StudentDetailProps {
 export default function StudentDetail({ student }: StudentDetailProps) {
   const { dispatch } = useStudents();
 
+  const removeStudent = () => {
+    dispatch({ type: "REMOVE_STUDENT", payload: student.id });
+  };
+
   const handleRemove = () => {
-    Alert.alert(
-      "Remove Student",
-      `Remove ${student.name} from the directory?`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Remove",
-          style: "destructive",
-          onPress: () => {
-            dispatch({ type: "REMOVE_STUDENT", payload: student.id });
-          },
-        },
-      ],
-    );
+    const message = `Remove ${student.name} from the directory?`;
+
+    if (Platform.OS === "web") {
+      if (window.confirm(message)) {
+        removeStudent();
+      }
+      return;
+    }
+
+    Alert.alert("Remove Student", message, [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Remove",
+        style: "destructive",
+        onPress: removeStudent,
+      },
+    ]);
   };
 
   return (
