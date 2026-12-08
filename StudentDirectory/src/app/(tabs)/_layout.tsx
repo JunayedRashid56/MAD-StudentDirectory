@@ -25,19 +25,6 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
-        name="explore"
-        options={{
-          title: "Explore",
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons
-              name="bookmark-outline"
-              size={size}
-              color={String(color)}
-            />
-          ),
-        }}
-      />
-      <Tabs.Screen
         name="add-student"
         options={{
           title: "Add Student",

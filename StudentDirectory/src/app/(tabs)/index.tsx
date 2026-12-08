@@ -1,4 +1,5 @@
 // app/(tabs)/index.tsx
+import { router } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
@@ -12,7 +13,6 @@ import {
 import SearchBar from "../../components/search-bar";
 import StudentDetail from "../../components/student-detail";
 import StudentItem from "../../components/student-item";
-import AddStudentForm from "../../components/add-student-form";
 import { useStudents } from "../../context/students-context";
 import { Student } from "../../data/students";
 
@@ -20,13 +20,9 @@ export default function Index() {
   const { students, dispatch } = useStudents();
 
   // Local UI state
-  const [showForm, setShowForm] = useState(false);
   const [query, setQuery] = useState("");
+  const [sortAsc, setSortAsc] = useState(true);
   const [selectedStudent, setSelectedStudent] = useState<Student | null>(null);
-
-  if (showForm) {
-    return <AddStudentForm onClose={() => setShowForm(false)} />;
-  }
 
   const handleReset = () => {
     Alert.alert(
@@ -49,6 +45,10 @@ export default function Index() {
       s.department.toLowerCase().includes(query.toLowerCase()),
   );
 
+  const sorted = [...filtered].sort((a, b) =>
+    sortAsc ? a.name.localeCompare(b.name) : b.name.localeCompare(a.name),
+  );
+
   const handleSelect = (student: Student) => {
     setSelectedStudent((prev) => (prev?.id === student.id ? null : student));
   };
@@ -58,12 +58,20 @@ export default function Index() {
       <View style={styles.titleBar}>
         <Text style={styles.title}>Student Directory ({students.length})</Text>
         <View style={styles.actionButtons}>
+          <Pressable
+            style={styles.sortButton}
+            onPress={() => setSortAsc((prev) => !prev)}
+          >
+            <Text style={styles.sortButtonText}>
+              {sortAsc ? "A→Z" : "Z→A"}
+            </Text>
+          </Pressable>
           <Pressable style={styles.resetButton} onPress={handleReset}>
             <Text style={styles.resetButtonText}>Reset</Text>
           </Pressable>
           <Pressable
             style={styles.addButton}
-            onPress={() => setShowForm(true)}
+            onPress={() => router.push("/(tabs)/add-student")}
           >
             <Text style={styles.addButtonText}>+ Add</Text>
           </Pressable>
@@ -73,8 +81,15 @@ export default function Index() {
       <SearchBar value={query} onChangeText={setQuery} />
 
       <FlatList
-        data={filtered}
+        data={sorted}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <View style={styles.listHeader}>
+            <Text style={styles.listHeaderText}>
+              Showing {sorted.length} of {students.length} students
+            </Text>
+          </View>
+        }
         renderItem={({ item }) => (
           <StudentItem
             student={item}
@@ -106,6 +121,13 @@ const styles = StyleSheet.create({
   },
   title: { fontSize: 18, fontWeight: "bold", color: "#FFFFFF" },
   actionButtons: { flexDirection: "row", gap: 8, alignItems: "center" },
+  sortButton: {
+    backgroundColor: "#1E3A8A",
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 8,
+  },
+  sortButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 12 },
   resetButton: {
     backgroundColor: "#475569",
     paddingHorizontal: 12,
@@ -122,4 +144,10 @@ const styles = StyleSheet.create({
   addButtonText: { color: "#FFFFFF", fontWeight: "700", fontSize: 13 },
   empty: { padding: 40, alignItems: "center" },
   emptyText: { fontSize: 14, color: "#94A3B8" },
+  listHeader: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    backgroundColor: "#E2E8F0",
+  },
+  listHeaderText: { fontSize: 12, fontWeight: "600", color: "#475569" },
 });

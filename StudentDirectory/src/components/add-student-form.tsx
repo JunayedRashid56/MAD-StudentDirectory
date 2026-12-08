@@ -1,4 +1,5 @@
 // components/add-student-form.tsx
+import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
@@ -6,12 +7,10 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  View,
 } from "react-native";
-import { router } from "expo-router";
-import FormField from "./form-field";
-import { Student } from "../data/students";
 import { useStudents } from "../context/students-context";
+import { Student } from "../data/students";
+import FormField from "./form-field";
 
 interface FormData {
   name: string;
@@ -61,11 +60,7 @@ function validateForm(data: FormData, existingStudents: Student[]): FormErrors {
   return newErrors;
 }
 
-interface AddStudentFormProps {
-  onClose?: () => void;
-}
-
-export default function AddStudentForm({ onClose }: AddStudentFormProps = {}) {
+export default function AddStudentForm() {
   // Consume the global students and dispatch from context
   const { students, dispatch } = useStudents();
 
@@ -129,17 +124,13 @@ export default function AddStudentForm({ onClose }: AddStudentFormProps = {}) {
 
       // Dispatch action directly to global state and navigate back
       dispatch({ type: "ADD_STUDENT", payload: newStudent });
-      if (onClose) {
-        onClose();
-      } else {
-        router.back();
-      }
+      router.back();
     }, 1500);
 
     return () => {
       clearTimeout(timeoutId);
     };
-  }, [submitTrigger, formData, dispatch, onClose]);
+  }, [submitTrigger, formData, dispatch]);
 
   const handleSubmitPress = () => {
     setTouched({
